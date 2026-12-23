@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>For You</title>
+  <style>
+    :root {
+      --bg-top: #120b10;
+      --bg-bottom: #1d1218;
+      --card-bg: rgba(34, 21, 28, 0.88);
+      --border: rgba(227, 154, 168, 0.2);
+      --ink: #f5e6ea;
+      --muted: #c7a4ae;
+      --accent: #e39aa8;
+      --btn-primary: #a84b62;
+      --btn-primary-hover: #be5871;
+      --btn-secondary: #2e1c26;
+      --btn-secondary-ink: #e5cfd6;
+      --blush: #e07b91;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(168, 75, 98, 0.24), transparent 48%),
+        radial-gradient(circle at 82% 85%, rgba(112, 52, 82, 0.28), transparent 52%),
+        linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+      color: var(--ink);
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.42;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(92vw, 720px);
+      padding: 36px 26px 32px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .card.leaving {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+
+    .graphic {
+      width: 112px;
+      height: 68px;
+      margin: 0 auto 14px;
+      display: block;
+    }
+
+    h1 {
+      margin: 0 0 24px;
+      font-size: clamp(23px, 4.4vw, 33px);
+      line-height: 1.3;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .sub-hint {
+      margin: -10px 0 24px;
+      font-size: clamp(15px, 3.4vw, 20px);
+      line-height: 1.35;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .big-good {
+      font-size: clamp(50px, 12vw, 86px);
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 6px 0 24px;
+      color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      min-height: 120px;
+      position: relative;
+    }
+
+    button {
+      padding: 13px 26px;
+      border: 1px solid rgba(227, 154, 168, 0.25);
+      border-radius: 999px;
+      background: var(--btn-primary);
+      color: #fff6f8;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 24px rgba(168, 75, 98, 0.28);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:hover {
+      background: var(--btn-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: var(--btn-secondary);
+      color: var(--btn-secondary-ink);
+      border-color: rgba(227, 154, 168, 0.18);
+      box-shadow: none;
+    }
+
+    button.secondary:hover {
+      background: #3a2430;
+    }
+
+    button.runaway {
+      background: var(--btn-secondary);
+      color: var(--btn-secondary-ink);
+      border-color: rgba(227, 154, 168, 0.18);
+      box-shadow: none;
+      font-size: 14px;
+      padding: 11px 20px;
+      z-index: 20;
+      touch-action: none;
+      transition: left 0.16s ease-out, top 0.16s ease-out, transform 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .video-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      align-items: center;
+      justify-items: center;
+      padding: 18px;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 25%, #2a1822, #0d070a 82%);
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .video-stage.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .caption {
+      margin: 0 0 12px;
+      font-size: clamp(22px, 4vw, 34px);
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    video {
+      width: min(96vw, 1280px);
+      max-height: calc(100dvh - 138px);
+      border-radius: 16px;
+      background: #080406;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      object-fit: contain;
+    }
+
+    .stage-controls {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pill-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+      background: rgba(227, 154, 168, 0.14);
+      color: var(--ink);
+      border: 1px solid rgba(227, 154, 168, 0.28);
+      box-shadow: none;
+    }
+
+    .pill-btn:hover {
+      background: rgba(227, 154, 168, 0.24);
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      background: rgba(168, 75, 98, 0.34);
+      color: #fff6f8;
+      border: 1px solid rgba(227, 154, 168, 0.4);
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .download-btn:hover {
+      background: rgba(168, 75, 98, 0.52);
+      transform: translateY(-1px);
+    }
+
+    video::-webkit-media-controls-mute-button,
+    video::-webkit-media-controls-volume-slider,
+    video::-webkit-media-controls-fullscreen-button {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <svg class="ambient-orb" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,560 C260,480 440,660 740,570 C960,505 1090,560 1200,530 L1200,800 L0,800 Z" fill="#6b3044" fill-opacity="0.34" />
+    <path d="M0,650 C320,590 560,720 880,635 C1040,595 1130,630 1200,615 L1200,800 L0,800 Z" fill="#462030" fill-opacity="0.46" />
+  </svg>
+
+  <main class="card" id="card">
+    <div id="viewStart">
+      <svg class="graphic" viewBox="0 0 120 68" fill="none" aria-hidden="true">
+        <circle cx="60" cy="34" r="26" fill="#2b1922" stroke="#d4899a" stroke-width="2" />
+        <path d="M41 25 Q47 21 52 24" stroke="#dfbcc6" stroke-width="2" stroke-linecap="round" />
+        <path d="M79 25 Q73 21 68 24" stroke="#dfbcc6" stroke-width="2" stroke-linecap="round" />
+        <circle cx="48" cy="32" r="3.4" fill="#f5e6ea" />
+        <circle cx="72" cy="32" r="3.4" fill="#f5e6ea" />
+        <ellipse cx="42" cy="40" rx="5.5" ry="3.2" fill="#e07b91" fill-opacity="0.55" />
+        <ellipse cx="78" cy="40" rx="5.5" ry="3.2" fill="#e07b91" fill-opacity="0.55" />
+        <path d="M55 43 Q60 46 65 43" stroke="#f5e6ea" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <h1>Mann hai zara bhi?</h1>
+      <div class="btn-row">
+        <button id="yesStartBtn" type="button">Yes</button>
+        <button id="noStartBtn" class="secondary" type="button">No</button>
+      </div>
+    </div>
+
+    <div id="viewAngry" class="hidden">
+      <svg class="graphic" viewBox="0 0 120 68" fill="none" aria-hidden="true">
+        <circle cx="60" cy="34" r="24" fill="#2b1922" stroke="#c87a8c" stroke-width="2" />
+        <path d="M44 27 L54 32 M76 27 L66 32" stroke="#f5e6ea" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M47 45 Q60 38 73 45" stroke="#f5e6ea" stroke-width="2.5" stroke-linecap="round" fill="none" />
+      </svg>
+      <h1>Jao gussa thook ke aao tabhi aage badhega ye</h1>
+      <div class="btn-row">
+        <button id="thikHaiBtn" type="button">Thik hai</button>
+        <button id="nahiMoodBtn" class="secondary" type="button">Nahi mood hi nahi hai</button>
+      </div>
+    </div>
+
+    <div id="viewTease" class="hidden">
+      <svg class="graphic" viewBox="0 0 120 68" fill="none" aria-hidden="true">
+        <rect x="24" y="14" width="72" height="40" rx="20" fill="#2b1922" stroke="#d4899a" stroke-width="2" />
+        <circle cx="46" cy="34" r="4" fill="#f5e6ea" />
+        <circle cx="74" cy="34" r="4" fill="#f5e6ea" />
+        <path d="M54 41 Q60 47 66 41" stroke="#e39aa8" stroke-width="2.5" stroke-linecap="round" />
+      </svg>
+      <h1>Main dikha ke hi rahunga tum dhundti raho No wala option&#128539;&#128539;</h1>
+      <h2 class="sub-hint">(Ab Phone ko horizontally 90 degree ghuma lo)</h2>
+      <div class="btn-col">
+        <button id="dekhnaPadegaBtn" type="button">Dekhna hi padega</button>
+        <button id="ziddiBtn" class="runaway" type="button">Me nahi hi dekhungi ziddi hu</button>
+      </div>
+    </div>
+
+    <div id="viewGood" class="hidden">
+      <svg class="graphic" viewBox="0 0 120 68" fill="none" aria-hidden="true">
+        <path d="M60 56 C32 40, 22 22, 38 15 C48 11, 56 18, 60 25 C64 18, 72 11, 82 15 C98 22, 88 40, 60 56 Z" fill="#a84b62" fill-opacity="0.52" stroke="#e39aa8" stroke-width="2" />
+      </svg>
+      <div class="big-good">Good</div>
+      <div class="btn-row">
+        <button id="iskoDabanaBtn" type="button">isko dabana zara</button>
+      </div>
+    </div>
+  </main>
+
+  <section id="videoStage" class="video-stage" aria-live="polite">
+    <h1 class="caption">One more try possible?</h1>
+    <video
+      id="player"
+      src="eyes_180.mp4"
+      loop
+      playsinline
+      preload="metadata"
+      controlsList="nodownload nofullscreen noremoteplayback"
+      disablePictureInPicture
+    ></video>
+    <div class="stage-controls">
+      <button id="togglePlayBtn" class="pill-btn" type="button">Pause</button>
+      <button id="restartBtn" class="pill-btn" type="button">Restart</button>
+      <a class="download-btn" href="eyes_180.mp4" download="for-you.mp4">Save karogi toh yaha se karo</a>
+    </div>
+  </section>
+
+  <script>
+    const card = document.getElementById("card");
+    const views = {
+      start: document.getElementById("viewStart"),
+      angry: document.getElementById("viewAngry"),
+      tease: document.getElementById("viewTease"),
+      good: document.getElementById("viewGood"),
+    };
+
+    const videoStage = document.getElementById("videoStage");
+    const player = document.getElementById("player");
+    const togglePlayBtn = document.getElementById("togglePlayBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const ziddiBtn = document.getElementById("ziddiBtn");
+
+    function switchView(targetKey) {
+      card.classList.add("leaving");
+      setTimeout(() => {
+        Object.values(views).forEach((el) => el.classList.add("hidden"));
+        views[targetKey].classList.remove("hidden");
+        card.classList.remove("leaving");
+      }, 220);
+    }
+
+    function moveZiddiButton(e) {
+      if (e) e.preventDefault();
+      const pad = 16;
+      const btnRect = ziddiBtn.getBoundingClientRect();
+      const maxX = Math.max(pad, window.innerWidth - btnRect.width - pad);
+      const maxY = Math.max(pad, window.innerHeight - btnRect.height - pad);
+
+      const randomX = Math.floor(pad + Math.random() * (maxX - pad));
+      const randomY = Math.floor(pad + Math.random() * (maxY - pad));
+
+      ziddiBtn.style.position = "fixed";
+      ziddiBtn.style.left = randomX + "px";
+      ziddiBtn.style.top = randomY + "px";
+    }
+
+    ziddiBtn.addEventListener("mouseenter", moveZiddiButton);
+    ziddiBtn.addEventListener("touchstart", moveZiddiButton, { passive: false });
+    ziddiBtn.addEventListener("pointerdown", moveZiddiButton);
+    ziddiBtn.addEventListener("click", moveZiddiButton);
+
+    async function launchVideoSmoothly() {
+      ziddiBtn.classList.add("hidden");
+      card.classList.add("leaving");
+      videoStage.classList.add("active");
+      player.muted = false;
+      player.currentTime = 0;
+      try {
+        await player.play();
+        togglePlayBtn.textContent = "Pause";
+      } catch (_) {
+        player.muted = true;
+        await player.play().catch(() => {});
+        togglePlayBtn.textContent = "Tap for Sound";
+      }
+    }
+
+    togglePlayBtn.addEventListener("click", async () => {
+      if (player.muted) {
+        player.muted = false;
+        await player.play().catch(() => {});
+        togglePlayBtn.textContent = "Pause";
+        return;
+      }
+      if (player.paused) {
+        await player.play().catch(() => {});
+        togglePlayBtn.textContent = "Pause";
+      } else {
+        player.pause();
+        togglePlayBtn.textContent = "Play";
+      }
+    });
+
+    restartBtn.addEventListener("click", async () => {
+      player.currentTime = 0;
+      player.muted = false;
+      await player.play().catch(() => {});
+      togglePlayBtn.textContent = "Pause";
+    });
+
+    document.getElementById("yesStartBtn").addEventListener("click", () => switchView("good"));
+    document.getElementById("noStartBtn").addEventListener("click", () => switchView("angry"));
+    document.getElementById("thikHaiBtn").addEventListener("click", () => switchView("good"));
+    document.getElementById("nahiMoodBtn").addEventListener("click", () => switchView("tease"));
+    document.getElementById("dekhnaPadegaBtn").addEventListener("click", launchVideoSmoothly);
+    document.getElementById("iskoDabanaBtn").addEventListener("click", launchVideoSmoothly);
+  </script>
+</body>
+</html>
